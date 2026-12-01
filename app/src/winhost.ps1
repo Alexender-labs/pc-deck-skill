@@ -296,7 +296,7 @@ function Get-AppUsage([int]$max = 6) {
     $id = "$($u.AttributionId)"
     # exe path -> file name; Store package "OpenAI.Codex_2p2nq..." -> "Codex"; empty -> Windows itself
     $name = if (-not $id) { 'Windows' } elseif ($id -match '\\') { [IO.Path]::GetFileNameWithoutExtension($id) } else { ($id -split '_')[0].Split('.')[-1] }
-    $name = $name -replace '(?i)-win64-shipping$', '' -replace '(?i)(?<=.)client$', ''   # FortniteClient-Win64-Shipping -> Fortnite
+    $name = $name -replace '(?i)-win64-shipping$', '' -replace '(?i)(?<=.)client$', ''   # GameClient-Win64-Shipping -> Game
     if ($name.Length -gt 0) { $name = $name.Substring(0, 1).ToUpper() + $name.Substring(1) }
     $k = $name.ToLower()
     if (-not $by[$k]) { $by[$k] = [ordered]@{ name = $name; down = [long]0; up = [long]0 } }
