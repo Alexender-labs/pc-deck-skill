@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC Deck: pairing</title>
+<style>
+  :root { --bg: #16163a; --panel: #23255a; --tile: #2b2e68; --text: #fff; --muted: #b4b8e0; --faint: #7d82b8;
+    --ok: #1fd15f; --bad: #f2556a; --codex: #1ec8f5; --bad-text: #ffd0d6; color-scheme: dark; }
+</style>
+<link rel="stylesheet" href="theme.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+    font: 15px/1.45 "Segoe UI", Roboto, system-ui, sans-serif; display: grid; place-items: center; padding: 24px 16px; }
+  main { width: min(600px, 100%); display: grid; gap: 14px; }
+  h1 { margin: 0 0 4px; font-size: 22px; font-weight: 600; }
+  .card { background: var(--panel); border-radius: 14px; padding: 16px 18px; }
+  .k { color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+  .url { font-size: 24px; font-weight: 600; color: var(--codex); word-break: break-all; user-select: all; }
+  .url + .faint { margin-bottom: 8px; }
+  .code { font-size: 52px; font-weight: 600; letter-spacing: 10px; font-variant-numeric: tabular-nums; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .faint { color: var(--faint); font-size: 13px; }
+  button { font: inherit; color: var(--text); background: var(--tile); border: 0; border-radius: 9px; padding: 8px 14px; cursor: pointer; }
+  button.danger { color: var(--bad-text); }
+  ul { margin: 6px 0 0; padding-left: 18px; }
+  .off { color: var(--bad); font-size: 18px; }
+  details { color: var(--muted); }
+  summary { cursor: pointer; color: var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pair a phone or tablet</h1>
+
+  <div class="card">
+    <div class="k">1. On the device, open this address in the browser (Chrome on Android, Safari on iPhone/iPad)</div>
+    <div id="urls"><div class="url">…</div></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="k">2. Type this code on the device</div>
+        <div class="code" id="code">······</div>
+      </div>
+      <button id="new">New code</button>
+    </div>
+    <div class="faint" id="exp"></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div class="k">Paired devices</div>
+      <button class="danger" id="revoke">Revoke all</button>
+    </div>
+    <ul id="devs"></ul>
+  </div>
+
+  <div class="card faint">
+    This page only opens on the PC itself. A code works once, for 10 minutes, and locks after 5 wrong tries.
+    <details>
+      <summary>No address shown?</summary>
+      <ul>
+        <li><b>Android:</b> connect a data cable, then Settings → Network / Connections → Hotspot &amp; tethering → <b>USB tethering</b>. Wi-Fi and mobile data on the phone can stay off.</li>
+        <li><b>iPhone / iPad with cellular:</b> install Apple's "Apple Devices" app (or iTunes) on the PC for the USB driver, then Settings → <b>Personal Hotspot</b> → Allow Others to Join, and connect the cable.</li>
+        <li><b>Tablets without USB tethering</b> (most Wi-Fi-only tablets): turn on the Wi-Fi option, see the README.</li>
+      </ul>
+    </details>
+  </div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const when = t => t ? new Date(t).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : '–';
+let expires = 0;
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+async function load(fresh) {
+  const j = await fetch('/api/pair-info' + (fresh ? '?new=1' : ''), { cache: 'no-store' }).then(r => r.json());
+  const box = $('#urls'); box.innerHTML = '';
+  if (!j.urls.length) {
+    box.appendChild(el('div', 'off', 'No USB tethering network is active' + (j.wifiEnabled ? ' and the Wi-Fi address was not found' : '')));
+  }
+  for (const u of j.urls) {
+    box.appendChild(el('div', 'url', u.url));
+    box.appendChild(el('div', 'faint', (u.kind === 'usb' ? 'USB cable' : 'Wi-Fi / local network') + ' · adapter: ' + u.adapter));
+  }
+  $('#code').textContent = j.code.replace(/(\d{3})(\d{3})/, '$1 $2');
+  expires = j.expires;
+  const ul = $('#devs'); ul.innerHTML = '';
+  if (!j.devices.length) ul.appendChild(el('li', 'faint', 'none'));
+  for (const d of j.devices) ul.appendChild(el('li', '', `${d.name} · paired ${when(d.pairedAt)} · last seen ${when(d.lastSeen)}`));
+}
+function countdown() {
+  const s = Math.max(0, Math.round((expires - Date.now()) / 1000));
+  $('#exp').textContent = s ? `Expires in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'The code has expired';
+  if (!s) load();
+}
+$('#new').onclick = () => load(true);
+$('#revoke').onclick = async () => {
+  if (!confirm('Revoke all devices? They will have to pair again.')) return;
+  await fetch('/api/pair-revoke', { method: 'POST', headers: { 'X-Deck': '1' } });
+  load();
+};
+load(); setInterval(load, 5000); setInterval(countdown, 1000);
+</script>
+</body>
+</html>

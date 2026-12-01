@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000" id="themeColor">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>PC Deck</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css">
+<style id="themeLive"></style>
+</head>
+<body>
+<div id="shift">
+  <div class="app">
+    <section class="usage" data-preset="ai">
+      <article class="panel" data-tool="claude">
+        <header class="phead">
+          <h2><i class="dot claude"></i>Claude Code</h2>
+          <span class="sub" data-f="sub"></span>
+        </header>
+        <div class="pbody">
+          <div class="tile gauge-tile" data-f="g1"></div>
+          <div class="tile gauge-tile" data-f="g2"></div>
+          <div class="tile stats" data-f="stats"></div>
+        </div>
+      </article>
+
+      <article class="panel" data-tool="codex">
+        <header class="phead">
+          <h2><i class="dot codex"></i>Codex</h2>
+          <span class="sub" data-f="sub"></span>
+        </header>
+        <div class="pbody">
+          <div class="tile gauge-tile" data-f="g1"></div>
+          <div class="tile gauge-tile" data-f="g2"></div>
+          <div class="tile stats" data-f="stats"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="usage" data-preset="pc" hidden>
+      <article class="panel" data-hw="cpu">
+        <header class="phead">
+          <h2><i class="dot cpu"></i><span data-f="name">CPU</span></h2>
+          <span class="sub" data-f="sub"></span>
+        </header>
+        <div class="pbody">
+          <div class="tile gauge-tile" data-f="g1"></div>
+          <div class="tile gauge-tile" data-f="g2"></div>
+          <div class="tile stats" data-f="stats"></div>
+        </div>
+      </article>
+
+      <article class="panel" data-hw="gpu">
+        <header class="phead">
+          <h2><i class="dot gpu"></i><span data-f="name">GPU</span></h2>
+          <span class="sub" data-f="sub"></span>
+        </header>
+        <div class="pbody">
+          <div class="tile gauge-tile" data-f="g1"></div>
+          <div class="tile gauge-tile" data-f="g2"></div>
+          <div class="tile stats" data-f="stats"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="usage" data-preset="net" hidden>
+      <article class="panel" data-net="internet">
+        <header class="phead">
+          <h2><i class="dot net"></i><span data-f="name">Internet</span></h2>
+          <span class="sub" data-f="sub"></span>
+        </header>
+        <div class="pbody">
+          <div class="tile gauge-tile" data-f="g1"></div>
+          <div class="tile gauge-tile" data-f="g2"></div>
+          <div class="tile stats" data-f="stats"></div>
+        </div>
+      </article>
+
+      <article class="panel" data-net="apps">
+        <header class="phead">
+          <h2><i class="dot net2"></i>Data used by apps</h2>
+          <span class="sub" data-f="sub"></span>
+        </header>
+        <div class="applist" data-f="apps"></div>
+      </article>
+    </section>
+
+    <section class="panel deck" id="deck"></section>
+
+    <footer class="foot">
+      <div class="brand" id="brand"><span class="mark"></span>PC Deck</div>
+      <div class="tabs presets" id="presetTabs" role="tablist">
+        <button class="tab" data-preset="ai">AI</button>
+        <button class="tab" data-preset="pc">PC</button>
+        <button class="tab" data-preset="net">Network</button>
+      </div>
+      <div class="tabs ranges" role="tablist">
+        <button class="tab" data-range="today">Today</button>
+        <button class="tab" data-range="week">Week</button>
+        <button class="tab" data-range="month">Month</button>
+      </div>
+      <div class="right">
+        <button class="np" id="np" hidden aria-label="Play / pause">
+          <span class="np-art"><img id="npArt" alt=""><i class="np-state" id="npState"></i></span>
+          <span class="np-txt"><span class="np-t" id="npTitle"></span><span class="np-a" id="npArtist"></span><span class="np-bar"><i id="npBar"></i></span></span>
+        </button>
+        <span class="conn" id="conn" title="Connection to the PC"></span><span class="clock" id="clock">--:--</span>
+      </div>
+    </footer>
+  </div>
+</div>
+<div class="notices" id="notices" aria-live="polite"></div>
+<div class="night" id="night" hidden></div>
+<div class="sleep" id="sleep" hidden></div>
+<div class="overlay" id="overlay" hidden>Tap for full screen</div>
+<form class="pair" id="pair" hidden autocomplete="off">
+  <h2>Pair this device</h2>
+  <p>On the PC, open <b id="pairHint">http://localhost:8787/pair</b> and type the code shown there.</p>
+  <input id="pairCode" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" placeholder="000 000" aria-label="Pairing code">
+  <button type="submit">Connect</button>
+  <p class="perr" id="pairErr" role="alert"></p>
+</form>
+<script src="app.js"></script>
+</body>
+</html>

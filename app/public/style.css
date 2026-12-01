@@ -1,0 +1,225 @@
+/* Default colors (the "indigo" theme). /theme.css, generated from config.json "theme", overrides them. */
+:root {
+  --bg: #16163a; --panel: #23255a; --tile: #2b2e68; --tile-press: #393d84; --line: #34386f; --grid: #303468;
+  --track: #44477e; --text: #ffffff; --muted: #b4b8e0; --faint: #7d82b8; --knob: #ffffff;
+  --claude: #ff8a5c; --codex: #1ec8f5; --cpu: #a78bfa; --gpu: #76e05b; --net: #4f9dff; --net2: #f472b6;
+  --ok: #1fd15f; --warn: #ffcc33; --bad: #f2556a; --bad-bg: #3a2a5a; --bad-text: #ffd0d6;
+  --notice: #2d3070; --notice-wait: #3d2f5e; --overlay: #0a0a23cc;
+  --r: 12px;
+  /* layout shares, set from config.json "layout" by app.js */
+  --usage-fr: 0.55fr; --deck-fr: 0.45fr;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
+  font: 14px/1.25 "Segoe UI", Roboto, system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums;
+  user-select: none; -webkit-user-select: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+#shift { height: 100%; transition: transform 2s ease; }
+
+/* Layout: body[data-deck] = right | left | top | bottom | only | none (config.json "layout.deck").
+   In portrait, right/bottom put the buttons under the stats and left/top put them above. */
+.app { height: 100%; display: grid; gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  grid-template-columns: minmax(0, var(--usage-fr)) minmax(0, var(--deck-fr));
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "usage deck" "foot foot"; }
+body[data-deck=left] .app { grid-template-columns: minmax(0, var(--deck-fr)) minmax(0, var(--usage-fr)); grid-template-areas: "deck usage" "foot foot"; }
+body[data-deck=bottom] .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, var(--usage-fr)) minmax(0, var(--deck-fr)) auto; grid-template-areas: "usage" "deck" "foot"; }
+body[data-deck=top] .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, var(--deck-fr)) minmax(0, var(--usage-fr)) auto; grid-template-areas: "deck" "usage" "foot"; }
+body[data-deck=only] .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "deck" "foot"; }
+body[data-deck=none] .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "usage" "foot"; }
+body[data-deck=only] .usage, body[data-deck=none] .deck { display: none !important; }
+/* Stat panels: one row each; side by side when the stats area is wide and short. */
+.usage { grid-area: usage; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 8px; min-height: 0; min-width: 0; }
+body[data-deck=top] .usage, body[data-deck=bottom] .usage { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.deck { grid-area: deck; min-height: 0; min-width: 0; }
+.foot { grid-area: foot; }
+@media (orientation: portrait) {
+  body[data-deck=right] .app, body[data-deck=left] .app, body[data-deck=bottom] .app, body[data-deck=top] .app { grid-template-columns: minmax(0, 1fr); }
+  body[data-deck=right] .app, body[data-deck=bottom] .app { grid-template-rows: minmax(0, var(--usage-fr)) minmax(0, var(--deck-fr)) auto; grid-template-areas: "usage" "deck" "foot"; }
+  body[data-deck=left] .app, body[data-deck=top] .app { grid-template-rows: minmax(0, var(--deck-fr)) minmax(0, var(--usage-fr)) auto; grid-template-areas: "deck" "usage" "foot"; }
+  body[data-deck=top] .usage, body[data-deck=bottom] .usage { grid-auto-flow: row; }
+}
+
+/* panels */
+.panel { background: var(--panel); border-radius: var(--r); padding: 8px 10px; min-height: 0; }
+/* Stat panels (AI and PC) have no charts: the tiles take the whole height and the gauges grow */
+.usage .panel { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; }
+.usage .panel .pbody { min-height: 0; }
+.usage .panel .gauge-tile { justify-content: space-evenly; padding: 6px; }
+.usage .panel .gauge-tile svg { height: auto; width: 100%; max-width: 150px; max-height: 76px; flex: 1 1 0; min-height: 40px; }
+.usage .panel .g-label { font-size: 12px; }
+.usage .panel .g-foot { font-size: 11px; }
+.usage .panel .big { font-size: 30px; }
+.usage .panel .mid { font-size: 19px; }
+.usage .panel .stats { row-gap: 6px; padding: 6px 10px; }
+/* Never taller than the panel: each tile is a size container and its content scales with the
+   tile's height (cqh), so larger fonts or a shorter screen (phone UI, text scaling) still fit. */
+.usage .panel .pbody > .tile, .usage .applist { min-height: 0; overflow: hidden; container-type: size; }
+.usage .panel .gauge-tile svg { min-height: 0; max-width: 170px; max-height: min(88px, 62cqh); }
+.usage .panel .g-label { font-size: clamp(9px, 10cqh, 12px); }
+.usage .panel .g-foot { font-size: clamp(8.5px, 9cqh, 11px); }
+.usage .panel .big { font-size: clamp(15px, 24cqh, 30px); }
+.usage .panel .mid { font-size: clamp(12px, 15cqh, 19px); }
+.usage .panel .stats .k { font-size: clamp(8.5px, 8.5cqh, 10.5px); }
+.usage .panel .stats { row-gap: clamp(0px, 4cqh, 6px); padding: clamp(2px, 4cqh, 6px) 10px; }
+.usage .app-row { font-size: clamp(10px, 10cqh, 13px); }
+.usage .app-c span { font-size: clamp(9px, 8cqh, 11px); }
+.phead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.phead h2 { margin: 0; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 7px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.dot.claude { background: var(--claude); } .dot.codex { background: var(--codex); }
+.dot.cpu { background: var(--cpu); } .dot.gpu { background: var(--gpu); }
+.dot.net { background: var(--net); } .dot.net2 { background: var(--net2); }
+
+/* network: connected apps */
+.applist { display: flex; flex-direction: column; justify-content: space-evenly; gap: 4px; min-height: 0; overflow: hidden;
+  background: var(--tile); border-radius: 10px; padding: 6px 10px; }
+.app-row { display: grid; grid-template-columns: minmax(0, 8em) minmax(30px, 1fr) auto; align-items: center; gap: 8px; font-size: 13px; }
+.app-n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-bar { display: flex; height: 8px; background: var(--track); border-radius: 4px; overflow: hidden; }
+.app-bar i { display: block; height: 100%; }
+.app-bar i.dn { background: var(--net2); }
+.app-bar i.upb { background: var(--net); }
+.app-c { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.app-c b { font-weight: 600; }
+.app-c span { color: var(--faint); font-size: 11px; margin-left: 4px; }
+
+.sub { color: var(--faint); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.pbody { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 6px; }
+.tile { position: relative; background: var(--tile); border: 2px solid transparent; border-radius: 10px; padding: 4px 6px; min-width: 0; }
+.tile.warn { border-color: var(--warn); }
+.tile.bad { border-color: var(--bad); background: var(--bad-bg); }
+.tile.good { border-color: var(--ok); }
+.badge { position: absolute; right: -6px; bottom: -6px; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; box-shadow: 0 0 0 2px var(--panel); }
+.badge.bad { background: var(--bad); } .badge.good { background: var(--ok); } .badge.warn { background: var(--warn); color: #222; }
+
+/* gauge */
+.gauge-tile { display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+.g-label { font-size: 11px; color: var(--muted); align-self: flex-start; }
+.gauge-tile svg { height: 50px; width: auto; max-width: 100%; display: block; margin: 1px 0; }
+/* Sizes are in the gauge's own units (viewBox 120×72); 30 fits inside the arc even for "100%". */
+.g-num { font-size: 30px; font-weight: 600; letter-spacing: -1px; fill: var(--text); }
+.g-num.long { font-size: 24px; }   /* 3+ characters, e.g. "100" or "$12" */
+.g-unit { font-size: 13px; fill: var(--muted); }
+.g-foot { font-size: 10px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* stats */
+.stats { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; column-gap: 8px; align-content: center; }
+.stats .main { grid-column: 1 / -1; }
+.big { font-size: 24px; font-weight: 600; letter-spacing: -.5px; line-height: 1.05; }
+.mid { font-size: 16px; font-weight: 600; }
+.u { font-size: .55em; font-weight: 500; margin-left: 1px; color: var(--muted); }
+.k { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+
+/* deck */
+.deck { display: grid; gap: 7px; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); padding: 8px; overflow: hidden; }
+/* Each key is a size container: icon and label scale with the key, from small phones to tablets. */
+.key { position: relative; border: 2px solid transparent; background: var(--tile); border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 3px;
+  min-height: 0; min-width: 0; overflow: hidden; container-type: size; touch-action: manipulation; transition: transform .08s, background .08s; }
+.key .ic { font-size: clamp(14px, 36cqmin, 44px); line-height: 1; }
+.key .lb { font-size: clamp(9px, 12cqmin, 15px); color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.key.down { transform: scale(.94); background: var(--tile-press); }
+.key.flash-ok { border-color: var(--ok); }
+.key.flash-err { border-color: var(--bad); }
+.key.on { border-color: var(--bad); background: var(--bad-bg); }
+.key.on .lb { color: var(--bad-text); }
+.key.na { opacity: .45; }
+.key .badge { right: 4px; bottom: 4px; width: 16px; height: 16px; font-size: 11px; box-shadow: none; }
+
+/* footer */
+.foot { display: flex; align-items: center; gap: 10px; padding: 0 4px; min-height: 30px; }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; white-space: nowrap; }
+.mark { width: 20px; height: 20px; border-radius: 5px; background: linear-gradient(135deg, var(--claude) 0 50%, var(--codex) 50% 100%); }
+.tabs { display: flex; gap: 3px; background: var(--panel); border-radius: 10px; padding: 3px; }
+.tabs.ranges { margin: 0; }
+.tabs.ranges.off { visibility: hidden; }
+.tabs.presets .tab { font-weight: 600; min-width: 58px; }
+/* Big tap targets: ~36px tall, plus an invisible strip above and below the visible tab */
+.tab { position: relative; border: 0; background: transparent; color: var(--muted); padding: 8px 16px; min-height: 36px;
+  border-radius: 8px; font-size: 14px; touch-action: manipulation; }
+.tab::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; bottom: -10px; }
+.tab.active { background: var(--tile-press); color: var(--text); }
+.right { display: flex; align-items: center; gap: 10px; min-width: 0; margin-left: auto; }
+
+/* now playing (footer) */
+.np { display: flex; align-items: center; gap: 8px; min-width: 0; width: 300px; max-width: 34vw; padding: 3px 10px 3px 3px;
+  border: 0; border-radius: 10px; background: var(--panel); text-align: left; touch-action: manipulation; }
+.np[hidden] { display: none; }
+.np-art { position: relative; flex: none; width: 34px; height: 34px; border-radius: 7px; overflow: hidden;
+  background: linear-gradient(135deg, var(--tile-press), var(--tile)); }
+.np-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.np.noart .np-art img { display: none; }
+.np.noart .np-art::after { content: "♫"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+.np-state { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 11px; color: #fff; }
+.np.paused .np-state { background: rgba(0, 0, 0, .55); }
+.np-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 1px; }
+.np-t { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-a { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-bar { height: 3px; background: var(--track); border-radius: 2px; overflow: hidden; margin-top: 2px; }
+.np-bar i { display: block; height: 100%; width: 0; background: var(--text); transition: width 1s linear; }
+.np.paused .np-bar i { background: var(--faint); }
+
+/* notices (Claude / Codex finished or waiting) */
+.notices { position: fixed; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 20;
+  display: flex; flex-direction: column; gap: 6px; width: min(560px, calc(100% - 32px)); pointer-events: none; }
+.notice { pointer-events: auto; display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  border: 2px solid var(--line); border-radius: 12px; padding: 9px 12px; background: var(--notice);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45); animation: drop .35s ease-out; }
+.notice .dot { flex: none; width: 11px; height: 11px; }
+.notice.gone { opacity: 0; transform: translateY(-10px); transition: opacity .3s, transform .3s; }
+.notice.claude { border-color: var(--claude); } .notice.claude .dot { background: var(--claude); }
+.notice.codex { border-color: var(--codex); } .notice.codex .dot { background: var(--codex); }
+.notice.wait { background: var(--notice-wait); }
+.notice.wait .dot { animation: pulse 1.2s ease-in-out infinite; }
+.n-body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.n-body b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.n-text { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.n-text:empty { display: none; }
+.n-time { flex: none; font-size: 12px; color: var(--faint); }
+@keyframes drop { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pulse { 50% { transform: scale(1.5); opacity: .6; } }
+
+/* away from the PC: pure black (AMOLED pixels off); night: dimmed */
+.sleep { position: fixed; inset: 0; z-index: 30; background: #000; opacity: 0; transition: opacity .6s ease; }
+.sleep.on { opacity: 1; }
+.sleep[hidden] { display: none; }
+.night { position: fixed; inset: 0; z-index: 15; background: #000; pointer-events: none; }
+.night[hidden] { display: none; }
+.clock { font-size: 18px; font-weight: 500; white-space: nowrap; }
+.conn { width: 9px; height: 9px; border-radius: 50%; background: var(--bad); }
+.conn.ok { background: var(--ok); }
+@media (orientation: portrait) {
+  .foot { gap: 6px; padding: 0; flex-wrap: wrap; }
+  .right { flex: 1 1 100%; order: 10; }
+  .np { flex: 1; width: auto; max-width: none; }
+  .brand { font-size: 0; gap: 0; }       /* logo only */
+  .tab { padding: 8px 11px; }
+  .tabs.presets .tab { min-width: 44px; }
+  .clock { font-size: 15px; }
+}
+
+.overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--overlay); color: var(--muted); font-size: 16px; }
+.overlay[hidden] { display: none; }
+
+/* pairing (phone on the USB network, first time) */
+.pair { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 16px; background: var(--bg); text-align: center; user-select: text; -webkit-user-select: text; }
+.pair[hidden] { display: none; }
+.pair h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.pair p { margin: 0; color: var(--muted); max-width: 440px; }
+.pair input { width: 220px; font: 600 32px/1.2 "Segoe UI", Roboto, sans-serif; letter-spacing: 6px; text-align: center;
+  color: var(--text); background: var(--tile); border: 2px solid var(--line); border-radius: 12px; padding: 8px; }
+.pair input:focus { outline: none; border-color: var(--codex); }
+.pair button { border: 0; border-radius: 10px; background: var(--tile-press); padding: 10px 22px; font-size: 16px; font-weight: 600; }
+.pair .perr { color: var(--bad); min-height: 1.2em; }
+/* Invisible full-screen video: Chrome keeps the screen on while a large video plays.
+   Used only where the Wake Lock API is unavailable (plain http over the USB network). */
+.wake { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; pointer-events: none; }

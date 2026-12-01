@@ -1,0 +1,17 @@
+# Local, per-PC state: pairings, logs, caches, detection results. Never commit.
+data/
+app/data/
+# A generated, personal config (the repo ships config.example.json)
+config.json
+app/config.json
+answers.json
+detect.json
+# Backups the hook installer makes
+*.bak-pcdeck*
+*.tmp-pcdeck
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+node_modules/

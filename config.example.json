@@ -1,0 +1,260 @@
+{
+  "port": 8787,
+  "historyDays": 30,
+  "widgets": {
+    "claude": true,
+    "codex": true,
+    "pc": true,
+    "network": true
+  },
+  "claudeLimits": true,
+  "pc": {
+    "gpu": true,
+    "cpuTemp": true,
+    "lhmPort": 8085
+  },
+  "notifications": {
+    "claude": true,
+    "codex": true
+  },
+  "connection": {
+    "usb": true,
+    "wifi": false
+  },
+  "theme": {
+    "preset": "indigo",
+    "colors": {}
+  },
+  "layout": {
+    "deck": "right",
+    "deckShare": 0.45,
+    "columns": {
+      "landscape": 3,
+      "portrait": 4
+    },
+    "footer": {
+      "brand": true,
+      "tabs": true,
+      "nowPlaying": true,
+      "clock": true
+    }
+  },
+  "screen": {
+    "awayAfterMin": 5,
+    "nightFrom": "23:00",
+    "nightTo": "07:00",
+    "nightDim": 0.45
+  },
+  "network": {
+    "pingHost": "1.1.1.1"
+  },
+  "media": {
+    "apps": []
+  },
+  "pricingNote": "USD per 1M tokens, API-equivalent estimate for Claude Code. cacheWrite5m/1h default to 1.25x / 2x input, cacheRead to 0.1x input.",
+  "pricing": {
+    "claude-fable-5-2": {
+      "input": 8,
+      "output": 40,
+      "cacheRead": 0.2
+    },
+    "claude-fable-5": {
+      "input": 10,
+      "output": 50
+    },
+    "claude-opus-5-5": {
+      "input": 4,
+      "output": 20,
+      "cacheRead": 0.2
+    },
+    "claude-opus-5": {
+      "input": 5,
+      "output": 25
+    },
+    "claude-opus-4": {
+      "input": 5,
+      "output": 25
+    },
+    "claude-sonnet-5-5": {
+      "input": 2,
+      "output": 10,
+      "cacheRead": 0.1
+    },
+    "claude-sonnet-5": {
+      "input": 2,
+      "output": 10
+    },
+    "claude-sonnet-4": {
+      "input": 3,
+      "output": 15
+    },
+    "claude-haiku-5-5": {
+      "input": 0.1,
+      "output": 0.5
+    },
+    "claude-haiku-4": {
+      "input": 1,
+      "output": 5
+    }
+  },
+  "buttons": [
+    {
+      "id": "playpause",
+      "label": "Play / Pause",
+      "icon": "⏯",
+      "type": "media",
+      "key": "playpause"
+    },
+    {
+      "id": "prev",
+      "label": "Previous",
+      "icon": "⏮",
+      "type": "media",
+      "key": "prev"
+    },
+    {
+      "id": "next",
+      "label": "Next",
+      "icon": "⏭",
+      "type": "media",
+      "key": "next"
+    },
+    {
+      "id": "mic",
+      "label": "Mic on",
+      "icon": "🎙",
+      "onLabel": "Mic off",
+      "onIcon": "🎙",
+      "type": "mic"
+    },
+    {
+      "id": "voldown",
+      "label": "Vol −",
+      "icon": "🔉",
+      "type": "media",
+      "key": "voldown",
+      "repeat": true
+    },
+    {
+      "id": "volup",
+      "label": "Vol +",
+      "icon": "🔊",
+      "type": "media",
+      "key": "volup",
+      "repeat": true
+    },
+    {
+      "id": "claude",
+      "label": "Claude",
+      "icon": "✳",
+      "type": "launch",
+      "target": "https://claude.ai"
+    },
+    {
+      "id": "codex",
+      "label": "Codex",
+      "icon": "◎",
+      "type": "launch",
+      "target": "https://chatgpt.com/codex"
+    },
+    {
+      "id": "spotify",
+      "label": "Spotify",
+      "icon": "♫",
+      "type": "launch",
+      "target": "https://open.spotify.com"
+    },
+    {
+      "id": "terminal",
+      "label": "Terminal",
+      "icon": "⌨",
+      "type": "launch",
+      "target": "wt.exe"
+    },
+    {
+      "id": "documents",
+      "label": "Documents",
+      "icon": "📁",
+      "type": "launch",
+      "target": "shell:Personal"
+    },
+    {
+      "id": "browser",
+      "label": "Browser",
+      "icon": "🌐",
+      "type": "launch",
+      "target": "https://www.google.com"
+    },
+    {
+      "id": "taskmgr",
+      "label": "Task Manager",
+      "icon": "📊",
+      "type": "launch",
+      "target": "taskmgr"
+    }
+  ],
+  "_examples": {
+    "_readme": "Not used by the server. Copy a snippet into the real key above. Full reference: references/config-reference.md",
+    "micWithHeadsetSync": {
+      "id": "mic",
+      "label": "Mic on",
+      "icon": "🎙",
+      "onLabel": "Mic off",
+      "onIcon": "🎙",
+      "type": "mic",
+      "device": "HyperX",
+      "headset": {
+        "vid": "03F0",
+        "pid": "06BE",
+        "prefix": "0D02030003",
+        "index": 5
+      },
+      "_note": "HyperX Cloud III S only: follows the mute button on the headset. Other headsets: leave out \"headset\"."
+    },
+    "launchApp": {
+      "id": "tidal",
+      "label": "Tidal",
+      "icon": "♫",
+      "type": "launch",
+      "target": "shell:AppsFolder\\com.squirrel.TIDAL.TIDAL",
+      "_note": "AppIDs: run Get-StartApps in PowerShell. target can also be an .exe, a folder or a URL."
+    },
+    "launchFolder": {
+      "id": "downloads",
+      "label": "Downloads",
+      "icon": "⬇",
+      "type": "launch",
+      "target": "%USERPROFILE%\\Downloads"
+    },
+    "hotkey": {
+      "id": "screenshot",
+      "label": "Snip",
+      "icon": "✂",
+      "type": "hotkey",
+      "keys": "win+shift+s"
+    },
+    "script": {
+      "id": "lock",
+      "label": "Lock PC",
+      "icon": "🔒",
+      "type": "script",
+      "command": "rundll32.exe user32.dll,LockWorkStation"
+    },
+    "nowPlayingOnlyTidal": {
+      "media": {
+        "apps": [
+          "TIDAL"
+        ]
+      }
+    },
+    "customColors": {
+      "theme": {
+        "preset": "amoled",
+        "colors": {
+          "claude": "#ff7a45",
+          "bg": "#000000"
+        }
+      }
+    }
+  }
+}
